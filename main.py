@@ -5,7 +5,7 @@ Created on Wed Oct  7 14:16:32 2026
 @author: matti
 """
 
-# importing methods
+# importing methods and scripts
 from datetime import datetime
 from class_benchmark_portfolio import Benchmark_portfolio
 from class_fx_manager import FX_manager
@@ -16,8 +16,6 @@ from class_data_gathering import Data_gathering
 from class_graphic_designer import Graphic_designer
 from dateutil.relativedelta import relativedelta
 import pandas as pd
-
-
 
 def set_start_date(time_delta):
 
@@ -31,12 +29,19 @@ def set_start_date(time_delta):
 
     return start_date, end_date
 
-
-# setting portfolio composition
+# =============================================================================
+# 0. Inserting input data, use:
+# - int number for shares variable, insert number of shares of asset
+# - str containing ticker for tickers
+# examplary values:
+# shares = [35, 140, 80, 200, 160, 180, 100]
+# tickers = ["TSLA", "UCG.MI", 'NVO', 'FFARM.AS', 'FXI', 'INDA', '3WHL.MI']
+# =============================================================================
+shares = []
+tickers = []
+# =============================================================================
 
 time_delta = 5
-shares = [35, 140, 80, 200, 160, 180, 100]
-tickers = ["TSLA", "UCG.MI", 'NVO', 'FFARM.AS', 'FXI', 'INDA', '3WHL.MI']
 start_date, end_date = set_start_date(time_delta)
 df_currencies = FX_manager().fx_series_download(start_date, end_date)
 
@@ -111,7 +116,7 @@ benchmark_tickers, benchmark_shares = Benchmark_portfolio(
     df_ret_benchmark, df_invested_amounts_benchmark, df_weights_benchmark
 ).portfolio_risk_metrics()
 
-# Cperformance metrics benchmark
+# performance metrics benchmark
 
 (
     cagr_bench,
@@ -135,15 +140,15 @@ benchmark_tickers, benchmark_shares = Benchmark_portfolio(
 
 # summary df for risk mtrics
 
-vol_yearly_portfolio = volatilities.loc["historical vol daily", "portfolio"]
-vol_yearly_benchmark = volatilities_bench.loc[
+vol_daily_portfolio = volatilities.loc["historical vol daily", "portfolio"]
+vol_daily_benchmark = volatilities_bench.loc[
     "historical vol daily", "portfolio"
 ]
 
 risk_metrics_data = {
     "Historical vol": [
-        vol_yearly_portfolio,
-        vol_yearly_benchmark,
+        vol_daily_portfolio,
+        vol_daily_benchmark,
     ],
     "Value at Risk": [var, var_bench],
     "Conditional VaR": [cvar, cvar_bench],
@@ -170,52 +175,34 @@ df_summary_performance = pd.DataFrame(
 # 5. Plots generation
 # =============================================================================
 
-
-# Inizializzazione della classe grafica
 designer = Graphic_designer()
 
-# --- 1. CONFRONTO PERFORMANCE: ANDAMENTO DEL CAPITALE INVESTITO ---
-# Creiamo il DataFrame di unione usando l'indice temporale comune
+# performance plots
+# using temporal data in common 
 df_plot_performance = pd.DataFrame(index=df_invested_amounts.index)
 df_plot_performance["Monkeyfolio"] = df_invested_amounts["portfolio"]
 df_plot_performance["Monkey Benchmark"] = df_invested_amounts_benchmark[
     "portfolio"
 ]
 
-# Generazione e aggiornamento del layout per il grafico del capitale
+# plot representing capital
 fig_perf = designer.line_plot(
     df=df_plot_performance,
-    plot_title="Andamento Storico del Capitale Investito",
-    y_label="Valore (€)",
+    plot_title="Invested amounts",
+    y_label="Value (€)",
 )
 designer.layout_updater(fig_perf)
 
-
-# --- 2. CONFRONTO RISCHIO: EVOLUZIONE DEI DRAWDOWN STORICI ---
-# Creiamo il DataFrame di unione per l'analisi dei drawdown storici
-df_plot_drawdown = pd.DataFrame(index=df_dd.index)
-df_plot_drawdown["Monkeyfolio"] = df_dd["drawdown"]
-df_plot_drawdown["Monkey Benchmark"] = df_dd_bench["drawdown"]
-
-# Generazione e aggiornamento del layout per il grafico dei drawdown
-fig_dd_plot = designer.line_plot(
-    df=df_plot_drawdown,
-    plot_title="Analisi Comparativa dei Drawdown Storici",
-    y_label="Drawdown (%)",
-)
-designer.layout_updater(fig_dd_plot)
-
-
-# --- 3. ASSET ALLOCATION (SOLO MONKEYFOLIO - COME RICHIESTO) ---
-# Mostra la composizione percentuale dei titoli basata sui pesi dell'ultima riga
+# asset allocation
+# allocation at most recent available date
 fig_pie = designer.pie_plot(
     df=df_weights, plot_title = "Asset allocation at last date - Monkeyfolio"
 )
 designer.layout_updater(fig_pie)
 
 
-# --- 4. MATRICE DI CORRELAZIONE (SOLO MONKEYFOLIO - COME RICHIESTO) ---
-# Calcola ed esegue la heatmap escludendo la colonna 'portfolio' aggregata
+# correlazion matrix
+# excludes 'portfolio' column
 fig_heat = designer.correlation_heatmap(
     df=df_ret_portfolio[tickers],
     plot_title = "Correlation matrix",
