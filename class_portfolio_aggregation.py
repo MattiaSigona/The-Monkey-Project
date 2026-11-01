@@ -40,6 +40,8 @@ class Portfolio_aggregation:
         return df_converted_prices, df_returns
     
     def weights_finder(self, df_converted_prices):
+
+        # finding weights using the monetary amounts invested in the portfolio
         
         w_col_names = self.tickers
         
@@ -78,28 +80,3 @@ class Portfolio_aggregation:
         df_ret_portfolio, df_weights, df_invested_amounts = self.portfolio_returns(df_converted_prices, df_returns)
         
         return df_converted_prices, df_returns, df_ret_portfolio, df_weights, df_invested_amounts
-
-'''
-
-def set_start_date(time_delta):
-        
-    end_date = datetime.today()
-        
-    start_date = end_date + relativedelta(years = - time_delta)
-    
-    start_date = start_date.strftime("%Y-%m-%d")
-    
-    end_date = end_date.strftime("%Y-%m-%d")
-        
-    return start_date, end_date
-
-
-# setting portfolio composition
-time_delta = 5
-shares = [50, 30, 30]
-tickers = ['AAPL', 'UCG.MI', 'HM-B.ST']
-start_date, end_date = set_start_date(time_delta)
-df_currencies = FX_manager().fx_series_download(start_date, end_date)
-
-Portfolio_aggregation(tickers, shares, start_date, end_date, df_currencies).portfolio_metrics()
-'''
