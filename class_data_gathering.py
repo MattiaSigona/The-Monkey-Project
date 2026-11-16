@@ -17,20 +17,29 @@ class Data_gathering:
         
         return
 
-    def get_tickers_currencies(self):
-        
+    def get_tickers_info(self):
         
         tickers_obj = yf.Tickers(self.tickers_list)
         
-        currencies = {}
+        currencies_dict = {}
+        
+        df_info = pd.DataFrame(index = ['Country', 'Industry'], columns = self.tickers_list)
 
         for ticker in self.tickers_list:
            
             info = tickers_obj.tickers[ticker].info
             
-            currencies[ticker] = info.get("currency", "USD")  # default to usd if missing
+            currencies_dict[ticker] = info.get("currency", "USD")  # default to usd if missing
+            
+            df_info.loc['Country', ticker] = info.get('country')
+            
+            df_info.loc['Industry', ticker] = info.get('industry')
+            
+        df_info = df_info.fillna('Fund')
+        
+        self.df_info = df_info
 
-        return currencies
+        return currencies_dict, df_info
 
     def download_all_ts(self, start_date, end_date):
     
@@ -53,7 +62,7 @@ class Data_gathering:
         
         prices_df = prices_df.dropna()
         
-        currencies_dict = self.get_tickers_currencies()
+        currencies_dict,_ = self.get_tickers_info()
 
         final_df = pd.DataFrame(index = prices_df.index)
 
