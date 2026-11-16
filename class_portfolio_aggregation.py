@@ -6,6 +6,7 @@ Created on Mon Sep 21 20:59:21 2026
 """
 # imports
 import pandas as pd
+import numpy as np
 from class_data_gathering import Data_gathering
 from class_returns import Returns
 
@@ -21,11 +22,31 @@ class Portfolio_aggregation:
         
         return
     
+    def shares_type_finder(self, prices_at_start_date):
+        
+        invested_amount_t0 = 50000
+        
+        if isinstance(self.shares[0], int):
+            
+            converted_shares = self.shares
+            
+        elif isinstance(self.shares[0], float):
+            
+            monetary_amount = invested_amount_t0 * np.array(self.shares)
+            
+            converted_shares = monetary_amount/prices_at_start_date.values
+            
+            converted_shares = np.round(converted_shares, decimals = 0).astype(int).tolist()
+        
+        return converted_shares
+    
     def dates_compiler(self):
         
         # df containing converted prices
         
-        df_converted_prices = Data_gathering(self.tickers).convert_ts_prices(self.df_currencies, self.start_date, self.end_date)
+        self.data_gatherer = Data_gathering(self.tickers)
+        
+        df_converted_prices = self.data_gatherer.convert_ts_prices(self.df_currencies, self.start_date, self.end_date)
         
         # initializing returns df
             
@@ -51,11 +72,15 @@ class Portfolio_aggregation:
         
         return df_weights
     
-    def portfolio_returns(self, df_converted_prices, df_returns):
+    def portfolio_returns(self, df_converted_prices, df_returns, prices_at_start_date):
+        
+        # importing converted shares list
+        
+        converted_shares = self.shares_type_finder(prices_at_start_date)
         
         # creating portfolio with invested monetary amounts for single assets and portfolio
         
-        df_invested_amounts = pd.DataFrame(df_converted_prices.values * self.shares, index = df_converted_prices.index, columns = df_converted_prices.columns)
+        df_invested_amounts = pd.DataFrame(df_converted_prices.values * converted_shares, index = df_converted_prices.index, columns = df_converted_prices.columns)
         
         df_invested_amounts['portfolio'] = df_invested_amounts.sum(axis = 1)
         
@@ -77,6 +102,8 @@ class Portfolio_aggregation:
         
         df_converted_prices, df_returns = self.dates_compiler()
         
-        df_ret_portfolio, df_weights, df_invested_amounts = self.portfolio_returns(df_converted_prices, df_returns)
+        prices_at_start_date = df_converted_prices.iloc[0]
+        
+        df_ret_portfolio, df_weights, df_invested_amounts = self.portfolio_returns(df_converted_prices, df_returns, prices_at_start_date)
         
         return df_converted_prices, df_returns, df_ret_portfolio, df_weights, df_invested_amounts
