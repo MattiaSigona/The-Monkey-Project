@@ -16,7 +16,7 @@ from class_data_gathering import Data_gathering
 '''
     as benchmark is used a portfolio composed of:
         
-        - 40% Vanguard FTSE All-World - IE00B3RWTH35
+        - 50% Vanguard FTSE All-World - IE00B3RWTH35
         - 30% Xtrackers Global Government Bond 5C - LU0908508731
         - 10% iShares Global Corporate Bond - IE00BFM6TB42
         - 10% Invesco Physical Gold - IE00B579F325
