@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Oct  7 14:16:32 2026
+Created on Wed Oct 7 14:16:32 2026
 
 @author: matti
 """
@@ -49,9 +49,13 @@ df_currencies = FX_manager().fx_series_download(start_date, end_date)
 # 1. Monkeyfolio metrics
 # =============================================================================
 
-*_, df_ret_portfolio, df_weights, df_invested_amounts = Portfolio_aggregation(
+monkeyfolio = Portfolio_aggregation(
     tickers, shares, start_date, end_date, df_currencies
-).portfolio_metrics()
+)
+
+df_converted_prices,_, df_ret_portfolio, df_weights, df_invested_amounts = monkeyfolio.portfolio_metrics()
+
+df_info = monkeyfolio.data_gatherer.df_info
 
 (
     volatilities,
@@ -171,6 +175,34 @@ df_summary_performance = pd.DataFrame(
     performance_metrics_data, index = ["Monkeyfolio", "Monkey Benchmark"]
 )
 
+# df for country and sector plot and summary
+
+df_info_plot = df_info.T
+
+last_invested_amounts = df_invested_amounts.iloc[-1,:-1]
+
+df_info_plot['Amounts'] = last_invested_amounts
+
+# summary table for country
+
+country_alloc = df_info_plot.groupby('Country')['Amounts'].sum()
+
+df_summary_country = (100 * country_alloc / country_alloc.sum()).round(2)
+
+df_summary_country = df_summary_country.to_frame().T
+
+df_summary_country.index = ['Percentage']
+
+# summary table for sector
+
+sector_alloc = df_info_plot.groupby('Industry')['Amounts'].sum()
+
+df_summary_sector = (100 * sector_alloc / sector_alloc.sum()).round(2)
+
+df_summary_sector = df_summary_sector.to_frame().T
+
+df_summary_sector.index = ['Percentage']
+
 # =============================================================================
 # 5. Plots generation
 # =============================================================================
@@ -200,6 +232,13 @@ fig_pie = designer.pie_plot(
 )
 designer.layout_updater(fig_pie)
 
+# sunburst plot
+
+fig_sun = designer.sunburst_plot(
+    df=df_info_plot,
+    plot_title="Portfolio composition by country and industry",
+)
+designer.layout_updater(fig_sun)
 
 # correlazion matrix
 # excludes 'portfolio' column
