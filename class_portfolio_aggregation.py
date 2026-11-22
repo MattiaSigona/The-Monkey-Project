@@ -40,13 +40,13 @@ class Portfolio_aggregation:
         
         return converted_shares
     
-    def dates_compiler(self):
+    def dates_compiler(self, benchmark_flag):
         
         # df containing converted prices
         
         self.data_gatherer = Data_gathering(self.tickers)
         
-        df_converted_prices = self.data_gatherer.convert_ts_prices(self.df_currencies, self.start_date, self.end_date)
+        df_converted_prices = self.data_gatherer.convert_ts_prices(self.df_currencies, self.start_date, self.end_date, benchmark_flag)
         
         # initializing returns df
             
@@ -98,9 +98,9 @@ class Portfolio_aggregation:
         
         return df_ret_portfolio, df_weights, df_invested_amounts
     
-    def portfolio_metrics(self):
+    def portfolio_metrics(self, benchmark_flag = 0):
         
-        df_converted_prices, df_returns = self.dates_compiler()
+        df_converted_prices, df_returns = self.dates_compiler(benchmark_flag)
         
         prices_at_start_date = df_converted_prices.iloc[0]
         
