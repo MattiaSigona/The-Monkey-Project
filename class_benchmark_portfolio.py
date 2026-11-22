@@ -50,7 +50,7 @@ class Benchmark_portfolio():
         # calling Data gathering class to obtain converted prices
         
         df_prices_bench = Data_gathering(tickers_list).convert_ts_prices(
-            self.df_currencies, start_date, end_date)
+            self.df_currencies, start_date, end_date, benchmark_flag = 0)
             
         return df_prices_bench
     
