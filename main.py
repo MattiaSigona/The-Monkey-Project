@@ -105,7 +105,7 @@ benchmark_tickers, benchmark_shares = Benchmark_portfolio(
     df_invested_amounts_benchmark,
 ) = Portfolio_aggregation(
     benchmark_tickers, benchmark_shares, start_date, end_date, df_currencies
-).portfolio_metrics()
+).portfolio_metrics(benchmark_flag = 1)
 
 # risk metrics benchmark
 (
