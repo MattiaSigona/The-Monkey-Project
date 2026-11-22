@@ -52,11 +52,17 @@ class Data_gathering:
         
         return prices_df
 
-    def convert_ts_prices(self, df_currencies, start_date, end_date):
-
+    def convert_ts_prices(self, df_currencies, start_date, end_date, benchmark_flag):
+        
         # massive download
         
         prices_df = self.download_all_ts(start_date, end_date)
+        
+        # if benchmark_flag = 1 the nan in prices_df are filled
+        
+        if benchmark_flag == 1:
+            
+            prices_df = prices_df.ffill()
         
         # dropping days with nan
         
